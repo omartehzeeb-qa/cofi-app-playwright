@@ -1,0 +1,11 @@
+{
+    "compilerOptions": {
+      "esModuleInterop": true,
+      "paths": {
+        "@constants/*": ["./tests/constants/*"],
+        "@pages/*": ["./tests/pages/*"],
+        "@fixtures/*": ["./tests/fixtures/*"],
+        "@playwright-config": ["./playwright.config.ts"]
+      }
+    }
+  }

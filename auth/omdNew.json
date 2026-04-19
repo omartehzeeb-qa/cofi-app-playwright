@@ -1,0 +1,139 @@
+{
+  "cookies": [
+    {
+      "name": "_sessions_development",
+      "value": "8da7c0fde70b2fda7b7e0486cb19817c",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1797066615,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gcl_au",
+      "value": "1.1.1722209196.1765530613",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1773306613,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga",
+      "value": "GA1.1.151221252.1765530613",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1800090613.62322,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gid",
+      "value": "GA1.1.731408771.1765530613",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1765617013,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gat_UA-177481745-1",
+      "value": "1",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1765530673,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_ga_GVSYDHPJS5",
+      "value": "GS2.1.s1765530613$o1$g0$t1765530613$j60$l0$h0",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1800090613.623011,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ar_debug",
+      "value": "1",
+      "domain": "px.ads.linkedin.com",
+      "path": "/",
+      "expires": 1768160359.624183,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "li_sugr",
+      "value": "abc96041-6f49-4cba-92c4-f700a3ca7a08",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1773306613.944037,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "lidc",
+      "value": "\"b=OGST02:s=O:r=O:a=O:p=O:g=3709:u=1:x=1:i=1765530613:t=1765617013:v=2:sig=AQGFbRr1V_SgF-jFaB_-D1CN2oqP4bli\"",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1765617013.701179,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "UserMatchHistory",
+      "value": "AQIepv3j2OdQlQAAAZsR0zhtSW9KOkh9pUJli2ixf4ZygxdVEFCjTA9_UPXGjn-iJDx04G5PM0eJmQ",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1768122613.944069,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "AnalyticsSyncHistory",
+      "value": "AQJcXKpjNYyl6gAAAZsR0zhteFicTaDk8qbGZBkXgFlCAsE0GLbEjVz8mMTE9eGDY2TIA6-o78LlaG1bYqoDzQ",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1768122613.944079,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "bcookie",
+      "value": "\"v=2&79fc6d67-0b2d-4d2d-8e23-cb774559d8ab\"",
+      "domain": ".linkedin.com",
+      "path": "/",
+      "expires": 1797066613.944086,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "li_adsId",
+          "value": "5868ebcb-d9e8-4e68-8999-ea9cad4524ae"
+        },
+        {
+          "name": "_gcl_ls",
+          "value": "{\"schema\":\"gcl\",\"version\":1,\"gcl_ctr\":{\"value\":{\"value\":0,\"timeouts\":0,\"creationTimeMs\":1765530613108},\"expires\":1773306613108}}"
+        }
+      ]
+    }
+  ]
+}

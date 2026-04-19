@@ -1,0 +1,35 @@
+{
+  "cookies": [
+    {
+      "name": "_sessions_development",
+      "value": "3ab36c213580466cc566fcf5a9c214dd",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1797066621,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gcl_au",
+      "value": "1.1.1895285423.1765530622",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1773306621,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:3000",
+      "localStorage": [
+        {
+          "name": "_gcl_ls",
+          "value": "{\"schema\":\"gcl\",\"version\":1,\"gcl_ctr\":{\"value\":{\"value\":0,\"timeouts\":0,\"creationTimeMs\":1765530621653},\"expires\":1773306621653}}"
+        }
+      ]
+    }
+  ]
+}

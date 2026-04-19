@@ -1,0 +1,169 @@
+name: Playwright Tests
+on:
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      rails_commit:
+        description: "Commit SHA of Rails app"
+        required: true
+      rails_branch:
+        description: "Branch of Rails app"
+        required: true
+      rails_app_url:
+        description: "Rails app URL to test against"
+        required: true
+      triggered_by:
+        description: "Repo that triggered this workflow"
+        required: false
+      pr_number:
+        description: "PR number in Rails repo"
+        required: false
+
+env:
+  BASE_URL: ${{ github.event.inputs.rails_app_url || 'http://localhost:3000' }}
+  RAILS_COMMIT: ${{ github.event.inputs.rails_commit }}
+  RAILS_BRANCH: ${{ github.event.inputs.rails_branch }}
+  TRIGGERED_BY: ${{ github.event.inputs.triggered_by }}
+  PR_NUMBER: ${{ github.event.inputs.pr_number }}
+
+jobs:
+  Pull_request:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add PR link and branch to summary
+        run: |
+            echo "**Triggered from PR [#${{ github.event.inputs.pr_number }}]**" \
+            "(https://github.com/${{ github.event.inputs.triggered_by }}/pull/${{ github.event.inputs.pr_number }})" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Branch:** \`${{ github.event.inputs.rails_branch }}\`" >> $GITHUB_STEP_SUMMARY
+
+  auth-setup:
+    runs-on: [self-hosted, playwright-runner]
+    env:
+      LOGIN_EMAIL: ${{ secrets.LOGIN_EMAIL }}
+      LOGIN_PASSWORD: ${{ secrets.LOGIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --only-shell
+      - run: npx playwright test --project=auth-setup
+      - uses: actions/cache/save@v3
+        with:
+          path: tests/utils/auth/.auth/
+          key: auth-state-${{ github.run_id }}
+
+  playwright-tests:
+    needs: auth-setup
+    runs-on: [self-hosted, playwright-runner]
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --only-shell
+      - uses: actions/cache/restore@v3
+        with:
+          path: tests/utils/auth/.auth/
+          key: auth-state-${{ github.run_id }}
+      - name: Run omd-invoice-tests
+        if: matrix.shardIndex == 1
+        run: npx playwright test --project=omd-invoice-tests
+      - name: Run other-tests
+        if: matrix.shardIndex == 2
+        run: npx playwright test --project=omd-other-tests --project=optometrist-tests --project=facility-tests --project=anes-tests
+      - name: Cache blob-report (shard)
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v3
+        with:
+          path: blob-report
+          key: blob-report-${{ github.run_id }}-${{ matrix.shardIndex }}
+
+  merge-reports:
+    if: ${{ !cancelled() }}
+    needs: playwright-tests
+    runs-on: self-hosted
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: 'npm'
+      - run: npm ci
+      
+      - name: Create blob reports directory
+        run: mkdir -p all-blob-reports
+      
+      - uses: actions/cache/restore@v3
+        with:
+          path: blob-report
+          key: blob-report-${{ github.run_id }}-1
+      - name: Move shard 1 report
+        run: |
+          if [ -d "blob-report" ]; then
+            cp -r blob-report/* all-blob-reports/ || true
+          fi
+      
+      - uses: actions/cache/restore@v3
+        with:
+          path: blob-report
+          key: blob-report-${{ github.run_id }}-2
+      - name: Move shard 2 report
+        run: |
+          if [ -d "blob-report" ]; then
+            cp -r blob-report/* all-blob-reports/ || true
+          fi
+      
+      - run: npx playwright merge-reports --reporter html ./all-blob-reports -c merge-config.json
+      
+      - uses: actions/upload-artifact@v4
+        with:
+          name: html-report-${{ env.RAILS_BRANCH }}--attempt-${{ github.run_attempt }}
+          path: playwright-report
+          retention-days: 7
+
+  final-status:
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [playwright-tests]
+    env:
+      PLAYWRIGHT_RUN_ID: ${{ github.run_id }}
+      COMMIT: ${{ github.event.inputs.rails_commit }}
+      BRANCH: ${{ github.event.inputs.rails_branch }}
+      PR_NUMBER: ${{ github.event.inputs.pr_number }}
+      APP_REPO: ${{ github.event.inputs.triggered_by }}
+
+    steps:
+      - name: Update PR status
+        if: always()
+        run: |
+          if [ "${{ needs.playwright-tests.result }}" = "success" ]; then
+            STATE="success"
+            DESC="Playwright regression passed on ${BRANCH}"
+          elif [ "${{ needs.playwright-tests.result }}" = "cancelled" ]; then
+            STATE="error"
+            DESC="Playwright regression cancelled on ${BRANCH}"
+          else
+            STATE="failure"
+            DESC="Playwright regression failed on ${BRANCH}"
+          fi
+          CONTEXT="Regression on ${BRANCH}"
+          RUN_URL="https://github.com/CoFiMD/cofi-app-playwright/actions/runs/${PLAYWRIGHT_RUN_ID}"
+          echo "Posting status for commit: $COMMIT on repo: $APP_REPO with state $STATE"
+          curl -L -X POST \
+            -H "Authorization: Bearer ${{ secrets.APP_REPO_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${APP_REPO}/statuses/${COMMIT} \
+            -d "{\"state\":\"$STATE\",\"description\":\"$DESC\",\"context\":\"$CONTEXT\",\"target_url\":\"$RUN_URL\"}"
